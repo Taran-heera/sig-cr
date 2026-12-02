@@ -1,0 +1,15 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/storage/
+backend/.env
+
+# web
+web/node_modules/
+web/dist/
+web/.env.local
+
+.DS_Store
+Thumbs.db

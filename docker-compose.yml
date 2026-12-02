@@ -1,0 +1,35 @@
+# Production-style stack: PostgreSQL + API (serves the built dashboard).
+#   docker compose up --build      ->  http://localhost:8000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sigcr
+      POSTGRES_PASSWORD: sigcr
+      POSTGRES_DB: sigcr
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigcr"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      SIG_DATABASE_URL: postgresql+psycopg://sigcr:sigcr@db:5432/sigcr
+      SIG_BRONZE_DIR: /data/bronze
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - bronze:/data/bronze
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  bronze:
